@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro AI Dummy Text Generator</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .container:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        h1 span {
+            color: var(--primary-color);
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* --- CONTROLS SECTION --- */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* --- BUTTONS --- */
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 2rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* --- OUTPUT AREA --- */
+        .output-wrapper {
+            position: relative;
+            background: #f1f5f9;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            background: #fff;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .output-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-icon:hover {
+            background: white;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        #output-text {
+            width: 100%;
+            min-height: 250px;
+            padding: 15px;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            resize: vertical;
+            outline: none;
+            font-family: 'Georgia', serif; /* Serif for better reading */
+        }
+
+        /* --- NOTIFICATION --- */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            bottom: 40px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+            .controls { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Pro <span>AI</span> Generator</h1>
+            <p class="subtitle">Advanced Dummy Text Generator for Developers & Designers</p>
+        </header>
+
+        <!-- Input Controls -->
+        <div class="controls">
+            <div class="input-group">
+                <label for="count">Paragraphs</label>
+                <input type="number" id="count" value="3" min="1" max="50">
+            </div>
+
+            <div class="input-group">
+                <label for="mode">Text Type</label>
+                <select id="mode">
+                    <option value="lorem">Lorem Ipsum (Classic)</option>
+                    <option value="tech">AI & Tech (Modern)</option>
+                    <option value="english">Standard English (Readable)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="length">Paragraph Length</label>
+                <select id="length">
+                    <option value="short">Short</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="long">Long</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Action -->
+        <button class="btn-primary" id="generate-btn">Generate Content</button>
+
+        <!-- Output Section -->
+        <div class="output-wrapper">
+            <div class="output-header">
+                <span class="output-title">Result</span>
+                <div class="action-buttons">
+                    <button class="btn-icon" id="copy-btn">
+                        <span>Copy</span>
+                    </button>
+                    <button class="btn-icon" id="download-btn">
+                        <span>Download</span>
+                    </button>
+                </div>
+            </div>
+            <textarea id="output-text" readonly placeholder="Your generated text will appear here..."></textarea>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">Text copied to clipboard!</div>
+
+    <script>
+        // --- DATA BANKS ---
+        const data = {
+            lorem: [
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+                "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+                "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
+                "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+                "Curabitur pretium tincidunt lacus. Nulla gravida orci a odio.",
+                "Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.",
+                "Integer in mauris eu nibh euismod gravida.",
+                "Duis ac tellus et risus vulputate vehicula.",
+                "Donec lobortis risus a elit. Etiam tempor."
+            ],
+            tech: [
+                "Artificial intelligence is transforming the landscape of modern computing.",
+                "Machine learning algorithms optimize data processing efficiency by 300%.",
+                "Blockchain integration ensures decentralized security protocols across the network.",
+                "Cloud computing architectures provide scalable solutions for enterprise applications.",
+                "The neural network processed the dataset with high accuracy and minimal latency.",
+                "Quantum computing poses a significant leap forward in cryptographic analysis.",
+                "Responsive web design is essential for user retention in the mobile-first era.",
+                "API connectivity allows seamless integration between diverse software ecosystems.",
+                "Virtual reality interfaces create immersive user experiences.",
+                "Automated deployment pipelines reduce time-to-market for software products."
+            ],
+            english: [
+                "The quick brown fox jumps over the lazy dog.",
+                "A journey of a thousand miles begins with a single step.",
+                "To be or not to be, that is the question.",
+                "All that glitters is not gold.",
+                "Innovation distinguishes between a leader and a follower.",
+                "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                "The only way to do great work is to love what you do.",
+                "Life is what happens when you're busy making other plans.",
+                "In the middle of difficulty lies opportunity.",
+                "Knowledge is power."
+            ]
+        };
+
+        // --- DOM ELEMENTS ---
+        const countInput = document.getElementById('count');
+        const modeSelect = document.getElementById('mode');
+        const lengthSelect = document.getElementById('length');
+        const generateBtn = document.getElementById('generate-btn');
+        const outputText = document.getElementById('output-text');
+        const copyBtn = document.getElementById('copy-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const toast = document.getElementById('toast');
+
+        // --- GENERATOR LOGIC ---
+        function generateText() {
+            const count = parseInt(countInput.value) || 1;
+            const mode = modeSelect.value;
+            const length = lengthSelect.value;
+            const sourceArray = data[mode];
+
+            let finalOutput = [];
+
+            // Determine sentences per paragraph based on length setting
+            let minSentences, maxSentences;
+            if(length === 'short') { minSentences = 3; maxSentences = 5; }
+            else if(length === 'medium') { minSentences = 6; maxSentences = 9; }
+            else { minSentences = 10; maxSentences = 15; }
+
+            for (let i = 0; i < count; i++) {
+                let paragraph = [];
+                // Random number of sentences for this paragraph
+                let sentenceCount = Math.floor(Math.random() * (maxSentences - minSentences + 1)) + minSentences;
+
+                for (let j = 0; j < sentenceCount; j++) {
+                    // Pick a random sentence from the source array
+                    let randomSentence = sourceArray[Math.floor(Math.random() * sourceArray.length)];
+                    paragraph.push(randomSentence);
+                }
+                finalOutput.push(paragraph.join(' '));
+            }
+
+            // Join paragraphs with double newlines
+            outputText.value = finalOutput.join('\n\n');
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function copyToClipboard() {
+            if (!outputText.value) return;
+            outputText.select();
+            document.execCommand('copy');
+            showToast("Copied to Clipboard!");
+        }
+
+        function downloadText() {
+            if (!outputText.value) {
+                showToast("Nothing to download!");
+                return;
+            }
+            const blob = new Blob([outputText.value], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'generated-text.txt';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            showToast("Download Started!");
+        }
+
+        // --- EVENT LISTENERS ---
+        
+        // Button Clicks
+        generateBtn.addEventListener('click', generateText);
+        copyBtn.addEventListener('click', copyToClipboard);
+        downloadBtn.addEventListener('click', downloadText);
+
+        // Global Enter Key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent default form submission if any
+                generateText();
+            }
+        });
+
+        // Initialize on load
+        window.onload = generateText;
+
+    </script>
+</body>
+</html>
